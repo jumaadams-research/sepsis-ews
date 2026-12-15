@@ -4,7 +4,7 @@ Predict sepsis 6 hours before onset in the ICU, then ask the harder question: **
 
 Built on 40,331 ICU stays from two US hospital systems (PhysioNet/CinC 2019), with patient-level splits, leakage tests, the official challenge utility score, external validation in both directions, five domain-adaptation strategies, calibration, decision curves, alert burden, SHAP, subgroup analysis, a failure analysis, a FastAPI service, Docker and CI.
 
-**Live demo:** see `site/` (deployed by the CI `pages` job) · **Report:** [docs/REPORT.md](docs/REPORT.md) · **Model card:** [docs/MODEL_CARD.md](docs/MODEL_CARD.md)
+**Live demo:** https://jumaadams-research.github.io/sepsis-ews/ · **Report:** [docs/REPORT.md](docs/REPORT.md) · **Model card:** [docs/MODEL_CARD.md](docs/MODEL_CARD.md)
 
 ## Headline results
 
