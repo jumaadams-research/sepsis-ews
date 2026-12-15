@@ -1,0 +1,107 @@
+{
+ "lgbm@A -> A": {
+  "utility_recomputed": 0.379768,
+  "utility_table": 0.379768,
+  "auroc_recomputed": 0.809629,
+  "auroc_table": 0.809629,
+  "match": true
+ },
+ "lgbm@A -> B": {
+  "utility_recomputed": 0.316161,
+  "utility_table": 0.316161,
+  "auroc_recomputed": 0.798588,
+  "auroc_table": 0.798588,
+  "match": true
+ },
+ "lgbm@B -> B": {
+  "utility_recomputed": 0.432599,
+  "utility_table": 0.432599,
+  "auroc_recomputed": 0.86051,
+  "auroc_table": 0.86051,
+  "match": true
+ },
+ "lgbm@B -> A": {
+  "utility_recomputed": 0.272223,
+  "utility_table": 0.272223,
+  "auroc_recomputed": 0.75918,
+  "auroc_table": 0.75918,
+  "match": true
+ },
+ "lgbm@AB -> A": {
+  "utility_recomputed": 0.384079,
+  "utility_table": 0.384079,
+  "auroc_recomputed": 0.809331,
+  "auroc_table": 0.809331,
+  "match": true
+ },
+ "lgbm@AB -> B": {
+  "utility_recomputed": 0.426617,
+  "utility_table": 0.426617,
+  "auroc_recomputed": 0.859643,
+  "auroc_table": 0.859643,
+  "match": true
+ },
+ "logreg@A -> B": {
+  "utility_recomputed": 0.278224,
+  "utility_table": 0.278224,
+  "auroc_recomputed": 0.741427,
+  "auroc_table": 0.741427,
+  "match": true
+ },
+ "logreg@B -> A": {
+  "utility_recomputed": 0.189332,
+  "utility_table": 0.189332,
+  "auroc_recomputed": 0.69841,
+  "auroc_table": 0.69841,
+  "match": true
+ },
+ "news2@A -> B": {
+  "utility_recomputed": 0.139085,
+  "utility_table": 0.139085,
+  "auroc_recomputed": 0.710397,
+  "auroc_table": 0.710397,
+  "match": true
+ },
+ "grud@A -> B": {
+  "utility_recomputed": 0.142863,
+  "utility_table": 0.142863,
+  "auroc_recomputed": 0.723424,
+  "auroc_table": 0.723424,
+  "match": true
+ },
+ "grud@B -> A": {
+  "utility_recomputed": 0.181911,
+  "utility_table": 0.181911,
+  "auroc_recomputed": 0.67428,
+  "auroc_table": 0.67428,
+  "match": true
+ },
+ "lgbm_noproc@A -> B": {
+  "utility_recomputed": 0.341608,
+  "utility_table": 0.341608,
+  "auroc_recomputed": 0.807071,
+  "auroc_table": 0.807071,
+  "match": true
+ },
+ "lgbm_iw@B>A -> A": {
+  "utility_recomputed": 0.305219,
+  "utility_table": 0.305219,
+  "auroc_recomputed": 0.763365,
+  "auroc_table": 0.763365,
+  "match": true
+ },
+ "ft_pooled_25pct@A>B -> B": {
+  "utility_recomputed": 0.391354,
+  "utility_table": 0.391354,
+  "auroc_recomputed": 0.831468,
+  "auroc_table": 0.831468,
+  "match": true
+ },
+ "ft_pooled_25pct@B>A -> A": {
+  "utility_recomputed": 0.350427,
+  "utility_table": 0.350427,
+  "auroc_recomputed": 0.791601,
+  "auroc_table": 0.791601,
+  "match": true
+ }
+}

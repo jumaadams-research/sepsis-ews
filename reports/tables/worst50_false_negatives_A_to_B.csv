@@ -1,0 +1,51 @@
+patient_id,max_risk_pre_onset,hours_before_onset,onset_left_censored,Age,icu_unit,t_sepsis,labs_measured_by_onset,max_news2,max_qsofa,max_sofa,hr_measurements,lactate_measurements,temp_measurements,detected,category
+p107847,0.0035761597,11,false,61.0,SICU,10.0,2.0,4.0,1.0,0.0,8.0,0.0,1.0,false,almost no labs before onset
+p117083,0.0045103766,7,true,76.0,MICU,6.0,19.0,2.0,1.0,4.0,6.0,0.0,2.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p103197,0.0045264666,7,true,71.0,SICU,6.0,15.0,5.0,1.0,4.0,5.0,1.0,2.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p100645,0.004531212,7,true,24.0,unknown,6.0,16.0,7.0,0.0,1.0,6.0,0.0,2.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p119162,0.0047019147,8,false,63.0,SICU,7.0,31.0,2.0,0.0,5.0,3.0,2.0,0.0,false,abnormal physiology the model did not weight
+p117114,0.005055955,7,true,67.0,unknown,6.0,18.0,1.0,0.0,0.0,6.0,0.0,0.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p100693,0.005055955,9,false,67.0,MICU,8.0,16.0,5.0,1.0,1.0,8.0,0.0,2.0,false,abnormal physiology the model did not weight
+p117856,0.0054681334,12,false,39.0,SICU,11.0,17.0,6.0,2.0,1.0,6.0,0.0,2.0,false,abnormal physiology the model did not weight
+p107604,0.00709473,7,true,59.0,SICU,6.0,14.0,6.0,2.0,2.0,6.0,0.0,1.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p116303,0.0071090404,45,false,67.0,SICU,44.0,55.0,3.0,0.0,4.0,32.0,3.0,9.0,false,abnormal physiology the model did not weight
+p103586,0.007342664,7,true,48.0,unknown,6.0,16.0,3.0,1.0,1.0,6.0,0.0,1.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p111695,0.0075046844,7,true,72.0,SICU,6.0,24.0,7.0,1.0,5.0,6.0,1.0,0.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p111102,0.008081252,20,false,88.0,SICU,19.0,18.0,4.0,1.0,3.0,16.0,0.0,5.0,false,abnormal physiology the model did not weight
+p115626,0.008535885,7,true,66.0,SICU,6.0,15.0,3.0,1.0,7.0,6.0,0.0,0.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p104500,0.008616208,7,true,62.0,MICU,6.0,9.0,10.0,0.0,4.0,6.0,0.0,1.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p119482,0.008916739,24,false,58.0,SICU,23.0,3.0,5.0,1.0,0.0,22.0,0.0,4.0,false,almost no labs before onset
+p109176,0.00904543,7,true,38.0,unknown,6.0,1.0,3.0,1.0,0.0,6.0,0.0,1.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p105962,0.009108224,8,false,80.0,MICU,7.0,29.0,5.0,1.0,2.0,7.0,0.0,2.0,false,abnormal physiology the model did not weight
+p114397,0.009111194,12,false,57.0,MICU,11.0,9.0,6.0,1.0,0.0,11.0,0.0,4.0,false,abnormal physiology the model did not weight
+p109273,0.009298043,21,false,63.0,SICU,20.0,16.0,5.0,2.0,1.0,17.0,0.0,2.0,false,abnormal physiology the model did not weight
+p119433,0.009315959,7,true,68.0,MICU,6.0,15.0,4.0,1.0,1.0,6.0,0.0,1.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p103297,0.009319483,7,true,53.0,unknown,6.0,21.0,6.0,1.0,5.0,6.0,1.0,1.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p107860,0.00948056,7,true,47.0,MICU,6.0,7.0,3.0,0.0,2.0,6.0,0.0,1.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p109588,0.00993699,29,false,62.0,unknown,28.0,40.0,3.0,1.0,1.0,26.0,0.0,6.0,false,physiologically quiet before onset (low NEWS2 and SOFA)
+p110085,0.010247379,7,true,74.0,MICU,6.0,0.0,4.0,1.0,0.0,6.0,0.0,2.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p113886,0.010504341,13,false,76.0,unknown,12.0,9.0,5.0,2.0,1.0,10.0,0.0,3.0,false,abnormal physiology the model did not weight
+p106451,0.010578202,14,false,80.0,unknown,13.0,21.0,5.0,1.0,2.0,13.0,0.0,3.0,false,abnormal physiology the model did not weight
+p103001,0.010661845,9,false,57.0,unknown,8.0,0.0,0.0,0.0,0.0,6.0,0.0,1.0,false,almost no labs before onset
+p111483,0.010704826,7,true,40.0,MICU,6.0,0.0,2.0,1.0,0.0,4.0,0.0,1.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p105927,0.010965048,7,true,80.0,MICU,6.0,13.0,5.0,1.0,3.0,6.0,0.0,1.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p117276,0.011042643,7,true,60.0,MICU,6.0,12.0,2.0,0.0,0.0,6.0,0.0,2.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p112587,0.011078962,8,false,50.0,unknown,7.0,2.0,1.0,0.0,0.0,6.0,0.0,1.0,false,almost no labs before onset
+p114127,0.011338669,11,false,38.0,SICU,10.0,21.0,4.0,1.0,7.0,10.0,0.0,2.0,false,abnormal physiology the model did not weight
+p117893,0.011351806,7,true,49.0,MICU,6.0,15.0,0.0,0.0,1.0,6.0,0.0,2.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p119074,0.011726538,7,true,75.0,SICU,6.0,1.0,5.0,2.0,1.0,6.0,0.0,1.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p115169,0.011776005,31,false,87.0,SICU,30.0,15.0,5.0,1.0,1.0,29.0,0.0,6.0,false,abnormal physiology the model did not weight
+p119319,0.011866893,7,true,66.0,MICU,6.0,11.0,7.0,1.0,4.0,4.0,0.0,2.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p103452,0.011879913,20,false,62.0,unknown,19.0,14.0,2.0,0.0,2.0,5.0,0.0,5.0,false,physiologically quiet before onset (low NEWS2 and SOFA)
+p103435,0.012004007,13,false,66.0,SICU,12.0,32.0,5.0,1.0,1.0,11.0,2.0,2.0,false,abnormal physiology the model did not weight
+p113748,0.012636595,38,false,24.0,MICU,37.0,15.0,4.0,1.0,3.0,36.0,0.0,9.0,false,abnormal physiology the model did not weight
+p112820,0.012649123,16,false,70.0,unknown,15.0,25.0,4.0,1.0,4.0,16.0,0.0,5.0,false,abnormal physiology the model did not weight
+p111593,0.013698672,40,false,83.0,unknown,39.0,55.0,6.0,1.0,5.0,38.0,0.0,5.0,false,abnormal physiology the model did not weight
+p102535,0.014281411,7,true,76.0,MICU,6.0,19.0,3.0,1.0,7.0,6.0,0.0,2.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p119794,0.014285874,8,false,72.0,unknown,7.0,13.0,5.0,1.0,2.0,7.0,1.0,1.0,false,abnormal physiology the model did not weight
+p106119,0.014783276,7,true,59.0,SICU,6.0,15.0,5.0,1.0,7.0,6.0,0.0,2.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p106479,0.014848831,8,false,35.0,MICU,7.0,5.0,5.0,1.0,3.0,7.0,0.0,4.0,false,abnormal physiology the model did not weight
+p102041,0.015071126,7,true,68.0,MICU,6.0,6.0,4.0,1.0,1.0,5.0,0.0,1.0,false,onset within ~6 h of ICU admission (little or no lead-time window)
+p108284,0.015813105,23,false,62.0,SICU,22.0,20.0,3.0,1.0,1.0,17.0,1.0,4.0,false,physiologically quiet before onset (low NEWS2 and SOFA)
+p100111,0.015837401,39,false,77.0,SICU,38.0,46.0,7.0,1.0,5.0,36.0,1.0,24.0,false,abnormal physiology the model did not weight
+p111478,0.016119953,7,true,69.0,MICU,6.0,23.0,3.0,1.0,1.0,6.0,1.0,1.0,false,onset within ~6 h of ICU admission (little or no lead-time window)

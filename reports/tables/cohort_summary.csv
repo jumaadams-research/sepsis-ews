@@ -1,0 +1,3 @@
+site,patients,patient_hours,septic_pct,median_los_h,median_age,male_pct,unit_missing_pct
+A,20336,790215,8.8,39.0,64.67,58.2,46.8
+B,19995,761824,5.71,38.0,62.0,53.7,30.5
