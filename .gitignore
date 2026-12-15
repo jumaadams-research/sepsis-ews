@@ -1,0 +1,10 @@
+data/raw/
+data/processed/
+mlruns/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+models/*.pt
+models/ft_*
+reports/*.log
