@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev,serve]"
+      - name: Lint
+        run: ruff check src tests api
+      - name: Tests (leakage guards, official-utility equivalence, API contract)
+        run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build scoring image
+        run: docker build -t sepsis-ews:ci .
+      - name: Smoke test
+        run: |
+          docker run -d -p 8000:8000 --name svc sepsis-ews:ci
+          for i in $(seq 1 30); do curl -fs localhost:8000/health && break; sleep 1; done
+          curl -fs -X POST localhost:8000/score -H 'content-type: application/json' \
+            -d '{"records":[{"HR":95,"Resp":24,"SBP":98,"Temp":38.4,"Age":71,"Gender":1}]}'
+          docker rm -f svc
+
+  pages:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: test
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
