@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sepsis Watch Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work, but warm: a bedside chart a clinician and a hiring manager can both read
+   IDEA   the ICU monitor strip: hours run left to right, the risk trace crosses an alarm line
+   PICTURE the selected patient's risk trace (deployed vs transferred model), onset and alerts marked
+   COLOUR warm paper ground, deep plum ink, coral alarm, site blue / site orange
+   TYPE   Nunito 900 display + Nunito text (rounded, friendly)
+   LAYOUT finding + figures band; monitor full width with patient list beside it; results and figures below */
+:root{color-scheme:light;--bg:#ffffff;--card:#ffffff;--ink:#1d1a24;--ink2:#5f5868;--line:#e7e4ea;--alarm:#d93a2b;--a:#257de0;--b:#e8641f;--ok:#00875f;--soft:#f6f4f8}
+/* patient monitor: black, like an ICU bedside screen */
+.night{color-scheme:dark;--bg:#000000;--card:#0b0c0f;--ink:#f3f3f5;--ink2:#a7a7b2;--line:#25272e;--alarm:#ff5a4e;--a:#4da3ff;--b:#ff8a4c;--ok:#2fd39f;--soft:#17191f;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,"Segoe UI Rounded","SF Pro Rounded",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--a)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--bg);border-bottom:1px solid var(--line)}
+.top h1{font-size:clamp(30px,4.4vw,50px);font-weight:900;max-width:22ch}
+.lede{font-size:17px;color:var(--ink2);max-width:68ch;margin:14px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11.5em,1fr));gap:12px;margin-top:24px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);font-weight:900;line-height:1.1;white-space:nowrap}
+.kpi span{color:var(--ink2);font-size:14px}
+.nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-weight:700}
+</style>
+<header class="band top"><div class="wrap">
+  <h1 id="headline">A sepsis model trained at one hospital loses a third of its clinical value at the next</h1>
+  <p class="lede" id="lede">Six-hour-ahead sepsis prediction on 40,331 ICU stays from two US hospital systems (PhysioNet/CinC 2019). Models are trained on one hospital, frozen, and tested on the other. Pick a patient below to see what an alert looks like hour by hour.</p>
+  <div class="figs" id="kpis"></div>
+  <nav class="nav"><a href="#monitor">Patient monitor</a><a href="#results">Cross-hospital results</a><a href="#figures">Figures</a><a href="report.html">Full report</a></nav>
+</div></header>
+
+<style>
+.mon{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.mon h2{font-size:clamp(24px,2.6vw,32px);font-weight:900}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--ink2);font-size:15px;margin:6px 0 10px}
+.meta b{color:var(--ink)}
+.fig{position:relative;min-height:330px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.small{min-height:150px}
+svg text{font-family:inherit;font-size:13px;fill:var(--ink2);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink2);margin-top:6px}
+.sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.plist{display:flex;flex-direction:column;gap:6px;max-height:640px;overflow:auto}
+.pbtn{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line);min-height:44px;flex:none}
+.pbtn .tag{grid-column:2;justify-self:start}
+.pbtn:hover{background:var(--soft)}
+.pbtn:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.pbtn[aria-pressed=true]{background:var(--soft);border-color:var(--ink2)}
+.dot{width:12px;height:12px;border-radius:50%}
+.pbtn small{color:var(--ink2);display:block;font-size:13px}
+.tag{font-size:13px;font-weight:800;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.tag.hit{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tag.miss{background:color-mix(in srgb,var(--alarm) 16%,transparent);color:var(--alarm)}
+.tag.fa{background:color-mix(in srgb,var(--b) 18%,transparent);color:var(--b)}
+.tag.ok{background:var(--soft);color:var(--ink2)}
+.filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 12px;border-radius:99px;border:1px solid var(--line);font-weight:700;font-size:14px;min-height:30px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip:focus-visible{outline:3px solid var(--a)}
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:16px}
+.why h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:12px;border-radius:6px}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.note{font-size:14px;color:var(--ink2)}
+.vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px;margin-top:12px}
+.vt{border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:#000}
+.vt .big{font-size:22px;font-weight:900;line-height:1.1;display:block;margin-top:2px}
+.vt b{font-size:14px}
+@media(max-width:900px){.mon{grid-template-columns:minmax(0,1fr)}.plist{flex-direction:row;overflow-x:auto;max-height:none}.pbtn{min-width:220px}.why{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band night" id="monitor"><div class="wrap mon">
+  <div class="panel">
+    <h2 id="ptitle">Patient</h2>
+    <div class="meta" id="pmeta"></div>
+    <div class="fig" id="chart"><svg id="svg" role="img" aria-label="Hourly sepsis risk for the selected patient"></svg></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--ink)"></i>Deployed model (trained on both hospitals)</span>
+      <span><i class="sw" id="trsw"></i><span id="trlab">Single-site model from the other hospital</span></span>
+      <span><i class="sw" style="background:var(--alarm)"></i>Alert threshold</span>
+      <span><i class="sw" style="background:color-mix(in srgb,var(--ok) 35%,transparent);height:10px"></i>Useful warning window (12 h before to 3 h after onset)</span>
+    </div>
+    <div class="vitals" id="vitals"></div>
+    <div class="why">
+      <div><h3 id="why1h">Why it alerted</h3><div id="why1"></div></div>
+      <div><h3>Latest hour</h3><div id="why2"></div></div>
+    </div>
+    <p class="note">Bars are LightGBM TreeSHAP contributions to the log-odds of the deployed model: coral pushes risk up, blue pulls it down. Feature names ending in __tsl are hours since last measured, __n measurement counts, __mean12 / __slope12 trailing 12-hour statistics.</p>
+  </div>
+  <aside class="panel">
+    <div class="filters" id="filters">
+      <button class="chip" aria-pressed="true" data-f="all" id="f-all">All</button>
+      <button class="chip" aria-pressed="false" data-f="A" id="f-a">Hospital A</button>
+      <button class="chip" aria-pressed="false" data-f="B" id="f-b">Hospital B</button>
+    </div>
+    <div class="plist" id="plist"></div>
+    <p class="note" style="margin-bottom:0">Real de-identified test-set stays from the PhysioNet 2019 challenge (CC BY 4.0), chosen to include early catches, misses, false alarms and quiet stays.</p>
+  </aside>
+</div></section>
+
+<style>
+.res h2{font-size:clamp(24px,2.6vw,32px);font-weight:900;margin-bottom:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:800;color:var(--ink2);font-size:14px}
+td.drop{color:var(--alarm);font-weight:700}
+td.gain{color:var(--ok);font-weight:700}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-top:14px}
+.gal figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px}
+.gal img{width:100%;height:auto;display:block}
+.gal figcaption{color:#4b4153;font-size:14px;padding:6px 4px 0}
+footer{color:var(--ink2);font-size:14px}
+</style>
+<section class="band res" id="results"><div class="wrap">
+  <h2>Cross-hospital results on held-out test patients</h2>
+  <p class="note" id="resnote">Threshold chosen on the training hospital's validation fold, then frozen. Utility is the official PhysioNet 2019 score (1 = perfect, 0 = never alert). Brackets are 95% patient-bootstrap intervals.</p>
+  <div class="scroll"><table id="rtab"><thead><tr><th>Model</th><th>Train to test</th><th>AUROC</th><th>AUPRC</th><th>Utility</th><th>Change at other hospital</th><th>Septic caught by onset</th><th>Alerts per patient-day</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band res" id="figures" style="padding-top:0"><div class="wrap">
+  <h2>Figures</h2>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">
+  Research prototype by Juma Adams Awiti. Not a medical device and not for clinical use. Data: Reyna et al., PhysioNet/Computing in Cardiology Challenge 2019, CC BY 4.0.
+</div></footer>
+
+<script>
+{
+const FIGS=[["04_internal_vs_external.png","Learned models lose ground at the other hospital; LightGBM loses most."],["04_adaptation_strategies.png","What recovers performance: adaptation strategies compared."],["04_finetune_curve.png","How much labelled target data is needed."],["04_threshold_shift.png","The utility-optimal alert threshold moves between hospitals."],["04_calibration.png","Calibration before and after recalibrating on 5% of the new hospital."],["04_decision_curves.png","Decision curves: net benefit across thresholds."],["04_alert_burden.png","Alert burden against septic patients caught by onset."],["01_lab_sampling_ratio.png","Lab sampling frequency is itself a site signature."],["05_shap_shift_A_to_B.png","Feature reliance shifts when the model moves."],["05_subgroups.png","Subgroup discrimination by age, sex and ICU unit."]];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const gal=document.getElementById("gal");
+gal.innerHTML=FIGS.map(([f,c])=>`<figure><img loading="lazy" src="figures/${f}" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("");
+let D=null,cur=null,filt="all";
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const f3=x=>x==null||isNaN(x)?"–":(+x).toFixed(3);
+const pct=x=>x==null||isNaN(x)?"–":Math.round(x*100)+"%";
+function status(p){
+  const pre=p.first_alert_hour!=null&&(p.onset_hour==null||p.first_alert_hour<=p.onset_hour);
+  if(p.septic)return pre?["hit","Alert "+(p.onset_hour-p.first_alert_hour)+" h before onset"]:["miss","Missed"];
+  return p.first_alert_hour!=null?["fa","False alarm"]:["ok","No alert"];
+}
+function list(){
+  const ps=D.patients.filter(p=>filt==="all"||p.site===filt);
+  document.getElementById("plist").innerHTML=ps.map(p=>{const [c,t]=status(p);return `<button class="pbtn" aria-pressed="${p.id===cur?.id}" data-id="${esc(p.id)}"><i class="dot" style="background:var(--${p.site==="A"?"a":"b"})"></i><span><b>${esc(p.id)}</b><small>Hospital ${esc(p.site)} · ${p.septic?"sepsis":"no sepsis"} · ${p.hours.length} h</small></span><span class="tag ${c}">${esc(t)}</span></button>`}).join("");
+}
+function rows(el,arr){
+  if(!arr){el.innerHTML='<p class="note">No alert during this stay.</p>';return}
+  const mx=Math.max(...arr.map(r=>Math.abs(r.contribution)),1e-6);
+  el.innerHTML=arr.map(r=>`<div class="row"><span class="nm" title="${esc(r.feature)}">${esc(r.feature)}<span class="note"> = ${r.value==null?"missing":esc(r.value)}</span></span><span><i class="bar" style="display:block;width:${Math.max(3,Math.abs(r.contribution)/mx*100)}%;background:var(--${r.contribution>0?"alarm":"a"})"></i></span><span class="v">${r.contribution>0?"+":""}${(+r.contribution).toFixed(2)}</span></div>`).join("");
+}
+function line(xs,ys,X,Y){let d="",on=false;xs.forEach((x,i)=>{const v=ys[i];if(v==null||isNaN(v)){on=false;return}d+=(on?"L":"M")+X(x).toFixed(1)+","+Y(v).toFixed(1);on=true});return d}
+function draw(){
+  if(!cur)return;
+  const s=document.getElementById("svg"),W=s.clientWidth,H=s.clientHeight,p=cur;
+  const m={l:46,r:16,t:14,b:34},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const n=p.hours.length,xmax=Math.max(p.hours[n-1],1);
+  const ymax=Math.max(D.threshold*2.2,p.transfer_threshold*1.6,...p.risk,...p.transfer_risk)*1.08;
+  const X=x=>m.l+x/xmax*iw,Y=v=>m.t+ih-v/ymax*ih;
+  const tr=p.site==="A"?"var(--b)":"var(--a)";
+  let g="";
+  for(let k=0;k<=4;k++){const v=ymax*k/4;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(2)}</text>`}
+  const step=xmax>96?24:xmax>40?12:6;
+  for(let h=0;h<=xmax;h+=step)if(W>520||h%(step*2)===0)g+=`<text x="${X(h)}" y="${H-10}" text-anchor="middle">${h} h</text>`;
+  if(p.onset_hour!=null){const a=Math.max(0,p.onset_hour-12),b=Math.min(xmax,p.onset_hour+3);
+    g+=`<rect x="${X(a)}" y="${m.t}" width="${Math.max(0,X(b)-X(a))}" height="${ih}" fill="var(--ok)" opacity=".14" rx="6"/>`;
+    g+=`<line x1="${X(p.onset_hour)}" x2="${X(p.onset_hour)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${Math.min(X(p.onset_hour)+6,W-90)}" y="${m.t+14}">sepsis onset</text>`}
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(D.threshold)}" y2="${Y(D.threshold)}" stroke="var(--alarm)" stroke-width="1.5"/>`;
+  g+=`<path d="${line(p.hours,p.transfer_risk,X,Y)}" fill="none" stroke="${tr}" stroke-width="2" opacity=".85"/>`;
+  g+=`<path d="${line(p.hours,p.risk,X,Y)}" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`;
+  p.hours.forEach((h,i)=>{if(p.risk[i]>=D.threshold)g+=`<circle cx="${X(h)}" cy="${Y(p.risk[i])}" r="3.4" fill="var(--alarm)"/>`});
+  if(p.first_alert_hour!=null)g+=`<text x="${Math.min(X(p.first_alert_hour)+6,W-110)}" y="${Math.max(Y(p.risk[p.first_alert_hour])-10,m.t+30)}" style="fill:var(--alarm);font-weight:800">first alert, hour ${p.first_alert_hour}</text>`;
+  s.innerHTML=g;
+  const V=[["HR","Heart rate","bpm","#3be37b"],["MAP","Mean arterial pressure","mmHg","#ff6161"],["Resp","Respiratory rate","/min","#ffd23f"],["Temp","Temperature","°C","#ffa24c"],["Lactate","Lactate","mmol/L","#c9a0ff"],["WBC","White cells","10³/µL","#5ac8fa"]];
+  const VC=Object.fromEntries(V.map(v=>[v[0],v[3]]));
+  document.getElementById("vitals").innerHTML=V.map(([k,l,u,c])=>{const ys=p.vitals[k]||[];const ok=ys.filter(v=>v!=null);const last=ok.length?ok[ok.length-1]:null;return `<div class="vt"><b>${esc(l)}</b><span class="big" style="color:${c}">${last==null?'<span class="note">never measured</span>':esc(last)+' <span class="note">'+esc(u)+' latest</span>'}</span><div class="fig small"><svg data-k="${k}"></svg></div></div>`}).join("");
+  document.querySelectorAll("#vitals svg").forEach(sv=>{const k=sv.dataset.k,ys=p.vitals[k]||[],w=sv.clientWidth,h=sv.clientHeight;const ok=ys.filter(v=>v!=null);if(!ok.length){sv.innerHTML="";return}let lo=Math.min(...ok),hi=Math.max(...ok);if(hi-lo<1e-6){lo-=1;hi+=1}const Xs=x=>6+x/xmax*(w-12),Ys=v=>8+(1-(v-lo)/(hi-lo))*(h-24);let q="";if(p.onset_hour!=null)q+=`<line x1="${Xs(p.onset_hour)}" x2="${Xs(p.onset_hour)}" y1="4" y2="${h-14}" stroke="var(--ink)" stroke-dasharray="3 3" opacity=".6"/>`;q+=`<path d="${line(p.hours,ys,Xs,Ys)}" fill="none" stroke="${VC[k]}" stroke-width="2"/><text x="6" y="${h-2}">${lo.toFixed(1)} to ${hi.toFixed(1)}</text>`;sv.innerHTML=q});
+}
+function select(id){
+  cur=D.patients.find(p=>p.id===id)||D.patients[0];
+  const p=cur,[c,t]=status(p);
+  document.getElementById("ptitle").textContent=`Patient ${p.id}`;
+  document.getElementById("pmeta").innerHTML=`<span>Hospital <b>${esc(p.site)}</b></span><span>Age <b>${p.age==null?"–":Math.round(p.age)}</b>, ${esc(p.sex)}</span><span>ICU <b>${esc(p.unit)}</b></span><span>${p.septic?"Sepsis onset hour <b>"+p.onset_hour+"</b>":"<b>No sepsis</b> during stay"}</span><span class="tag ${c}">${esc(t)}</span>`;
+  document.getElementById("trsw").style.background=p.site==="A"?"var(--b)":"var(--a)";
+  document.getElementById("trlab").textContent=`Model trained only at hospital ${p.site==="A"?"B":"A"} (own threshold ${(+p.transfer_threshold).toFixed(3)})`;
+  document.getElementById("why1h").textContent=p.first_alert_hour!=null?`Why it alerted at hour ${p.first_alert_hour}`:"Why it alerted";
+  rows(document.getElementById("why1"),p.explain.first_alert);rows(document.getElementById("why2"),p.explain.last_hour);
+  list();draw();
+}
+function results(){
+  const R=D.results,get=(e,s)=>R.find(r=>r.experiment===e&&r.eval_site===s);
+  const fams=[["qsofa","qSOFA"],["news2","NEWS2-style"],["logreg","Logistic regression"],["grud","GRU-D"],["lgbm","LightGBM"]];
+  let h="";
+  for(const [k,nm] of fams)for(const [s,t] of [["A","B"],["B","A"]]){const i=get(`${k}@${s}`,s),e=get(`${k}@${s}`,t);if(!i||!e)continue;
+    const ci=r=>r.utility_lo!=null?` <span class="note">[${f3(r.utility_lo)}, ${f3(r.utility_hi)}]</span>`:"";
+    h+=`<tr><td>${esc(nm)}</td><td>${s} to ${s}</td><td>${f3(i.auroc)}</td><td>${f3(i.auprc)}</td><td>${f3(i.utility)}${ci(i)}</td><td></td><td>${pct(i.patient_sensitivity)}</td><td>${(+i.alerts_per_patient_day).toFixed(2)}</td></tr>`;
+    h+=`<tr><td></td><td>${s} to ${t}</td><td>${f3(e.auroc)}</td><td>${f3(e.auprc)}</td><td>${f3(e.utility)}${ci(e)}</td>${(()=>{if(!(i.utility>0))return '<td class="note">n/a</td>';const c=Math.round((e.utility/i.utility-1)*100);return c<0?`<td class="drop">−${-c}%</td>`:`<td class="gain">+${c}%</td>`})()}<td>${pct(e.patient_sensitivity)}</td><td>${(+e.alerts_per_patient_day).toFixed(2)}</td></tr>`}
+  document.querySelector("#rtab tbody").innerHTML=h;
+  const lA=get("lgbm@A","A"),lAB=get("lgbm@A","B"),lB=get("lgbm@B","B"),lBA=get("lgbm@B","A");
+  const k=D.kpis||[];
+  document.getElementById("kpis").innerHTML=k.map(x=>`<div class="kpi"><b>${esc(x.v)}</b><span>${esc(x.l)}</span></div>`).join("");
+}
+document.getElementById("plist").addEventListener("click",e=>{const b=e.target.closest(".pbtn");if(b)select(b.dataset.id)});
+document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filt=b.dataset.f;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));list()});
+const ro=new ResizeObserver(()=>draw());ro.observe(document.getElementById("chart"));
+fetch("data/demo.json").then(r=>r.json()).then(d=>{D=d;if(d.headline)document.getElementById("headline").textContent=d.headline;results();const first=d.patients.find(p=>p.septic&&status(p)[0]==="hit")||d.patients[0];select(first.id)}).catch(err=>{document.getElementById("ptitle").textContent="Could not load demo data";console.error(err)});
+}
+</script>
+</body>
+</html>
